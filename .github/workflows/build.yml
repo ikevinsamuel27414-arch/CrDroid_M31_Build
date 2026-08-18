@@ -1,21 +1,49 @@
-name: Build crDroid 12.11 for Samsung Galaxy M31
+name: Prepare crDroid 12.11 M31
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  prepare:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Check runner
+      - name: Check disk
         run: |
-          echo "Runner is ready!"
-          uname -a
+          echo "=== DISK BEFORE ==="
           df -h
+          echo "=== MEMORY ==="
           free -h
 
-      - name: Test GitHub Actions
+      - name: Install repo
         run: |
-          echo "GitHub Actions is working!"
-          echo "Next step: Android 16 + crDroid + M31"
+          mkdir -p "$HOME/bin"
+          curl -L https://storage.googleapis.com/git-repo-downloads/repo \
+            -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Initialize crDroid Android 16
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/crDroid"
+          cd "$GITHUB_WORKSPACE/crDroid"
+
+          repo init \
+            -u https://github.com/crdroidandroid/android.git \
+            -b 16.0 \
+            --git-lfs \
+            --no-clone-bundle
+
+      - name: Show manifest information
+        run: |
+          cd "$GITHUB_WORKSPACE/crDroid"
+          echo "=== REPO STATUS ==="
+          repo version
+          echo
+          echo "=== MANIFEST ==="
+          repo manifest -r | head -100
+
+      - name: Check disk after initialization
+        run: |
+          echo "=== DISK AFTER INIT ==="
+          df -h

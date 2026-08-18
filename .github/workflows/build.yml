@@ -1,0 +1,21 @@
+name: Build crDroid 12.11 for Samsung Galaxy M31
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check runner
+        run: |
+          echo "Runner is ready!"
+          uname -a
+          df -h
+          free -h
+
+      - name: Test GitHub Actions
+        run: |
+          echo "GitHub Actions is working!"
+          echo "Next step: Android 16 + crDroid + M31"
